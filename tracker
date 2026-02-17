@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tegar & Marsha Sleep Tracker 🌙</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #f8fafc;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container { width: 100%; max-width: 400px; padding: 20px; text-align: center; }
+        h1 { color: #c084fc; text-shadow: 0 0 10px rgba(192, 132, 252, 0.5); margin-bottom: 5px; margin-top: 30px;}
+        .names { font-size: 14px; color: #94a3b8; letter-spacing: 2px; margin-bottom: 35px; text-transform: uppercase; font-weight: bold;}
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 25px 15px; border-radius: 25px; backdrop-filter: blur(10px); }
+        .user-name { font-size: 13px; font-weight: bold; color: #a78bfa; text-transform: uppercase; margin-bottom: 12px; }
+        .time-display { font-size: 34px; font-weight: bold; margin-bottom: 8px; font-family: monospace; }
+        .label { font-size: 10px; color: #64748b; }
+        .input-section { background: rgba(255, 255, 255, 0.03); padding: 25px; border-radius: 30px; margin-bottom: 30px; border: 1px solid rgba(255, 255, 255, 0.05); }
+        select, input, button { width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 15px; border: none; outline: none; box-sizing: border-box; font-size: 16px; }
+        select, input { background: #1e293b; color: white; border: 1px solid #334155; }
+        button { background: linear-gradient(to right, #9333ea, #db2777); color: white; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(147, 51, 234, 0.3); }
+        .rules { text-align: left; background: rgba(234, 179, 8, 0.05); padding: 25px; border-radius: 30px; border: 1px solid rgba(234, 179, 8, 0.1); }
+        .rules h3 { color: #eab308; margin-top: 0; font-size: 17px; margin-bottom: 20px;}
+        .rules li { font-size: 14px; color: #cbd5e1; margin-bottom: 15px; display: flex; align-items: center; gap: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sleep Tracker</h1>
+        <div class="names">TEGAR AND MARSHA</div>
+        <div class="grid">
+            <div class="card">
+                <div class="user-name">Tegar</div>
+                <div id="time-tegar" class="time-display">--:--</div>
+                <div class="label">Rencana Tidur</div>
+            </div>
+            <div class="card">
+                <div class="user-name" style="color:#f472b6;">Marsha</div>
+                <div id="time-marsha" class="time-display">--:--</div>
+                <div class="label">Rencana Tidur</div>
+            </div>
+        </div>
+        <div class="input-section">
+            <select id="select-user">
+                <option value="tegar">Tegar</option>
+                <option value="marsha">Marsha</option>
+            </select>
+            <input id="input-jam" type="time">
+            <button onclick="updateJadwal()">SIMPAN JADWAL</button>
+        </div>
+        <div class="rules">
+            <h3>⚠️ Sleep Rules</h3>
+            <ul>
+                <li>🌙 Tidur tidak boleh lebih dari <b>jam 11 malam</b>.</li>
+                <li>☀️ Bangun paling lambat <b>jam 7 pagi</b>.</li>
+                <li>📵 Setelah jam 11 malam <b>wajib lepas HP</b>.</li>
+            </ul>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            databaseURL: "https://sleep-tracker-da1aa-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        window.updateJadwal = () => {
+            const user = document.getElementById('select-user').value;
+            const jam = document.getElementById('input-jam').value;
+            if (!jam) return alert("Pilih jam dulu ya!");
+            set(ref(db, 'sleep/' + user), { time: jam });
+        };
+
+        onValue(ref(db, 'sleep/'), (snapshot) => {
+            const data = snapshot.val();
+            if (!data) return;
+            if (data.tegar) document.getElementById('time-tegar').innerText = data.tegar.time;
+            if (data.marsha) document.getElementById('time-marsha').innerText = data.marsha.time;
+        });
+    </script>
+</body>
+</html>
